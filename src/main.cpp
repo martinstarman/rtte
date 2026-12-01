@@ -1,5 +1,6 @@
 #include <raylib.h>
 
+#include "global.h"
 #include "mission.h"
 
 int main(int argc, char *argv[])
@@ -12,6 +13,11 @@ int main(int argc, char *argv[])
 
     while (!WindowShouldClose())
     {
+      if (IsKeyPressed(KEY_F1))
+      {
+        g_debug = !g_debug;
+      }
+
       BeginDrawing();
       ClearBackground(MAGENTA);
 

@@ -9,9 +9,12 @@ find_package(toml11 CONFIG REQUIRED)
 
 add_executable(rtte
   src/animation.cpp
+  src/area.cpp
   src/drawable.cpp
+  src/footprint.cpp
   src/main.cpp
   src/mission.cpp
+  src/navmesh.cpp
   src/sprite.cpp
 )
 

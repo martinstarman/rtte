@@ -1,13 +1,10 @@
 [map]
 size = [1200, 1000]
 
-# water - z = 0
-# ground - z = 1
-# trees, buildings = z = 2
-
+# water (z=0)
 [[sprites]]
 path = "water.png"
-position = [0, 0, 0] # Vec3
+position = [0, 0, 0]
 size = [1200, 1000]
 
 [sprites.animation]
@@ -15,9 +12,26 @@ fps = 4
 frame_count = 8
 frame_size = [32, 32]
 
-# areas only polygons
-# [[area]]
-# points = []
-# blocks_movement = true
-# blocks_vision = true
-# show_footprints = true
+# ground (z=1)
+[[sprites]]
+path = "ground.png"
+position = [0, 0, 1]
+size = [100, 1000]
+
+[[areas]]
+blocks_movement = true
+blocks_vision = false
+points = [[0, 0], [100, 0], [100, 1000], [0, 1000]]
+show_footprints = false
+
+# snow (z=1)
+[[sprites]]
+path = "snow.png"
+position = [100, 0, 1]
+size = [100, 1000]
+
+[[areas]]
+blocks_movement = true
+blocks_vision = false
+points = [[100, 0], [200, 0], [200, 1000], [100, 1000]]
+show_footprints = true

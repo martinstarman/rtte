@@ -8,7 +8,7 @@ public:
   Drawable(Vector3 position, Vector2 size);
   virtual ~Drawable() = default;
   virtual void Render() const = 0;
-  float GetYSortIndex() const;
+  virtual float GetYSortIndex() const;
   Vector3 GetPosition() const;
   Vector2 GetSize() const;
 

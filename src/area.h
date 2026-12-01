@@ -3,11 +3,14 @@
 #include <raylib.h>
 #include <vector>
 
-class Sector
+#include "global.h"
+
+class Area
 {
 public:
-  Sector(const std::vector<Vector2> &points, bool blocksMovement, bool blocksVision, bool showFootprints);
-  const std::vector<Vector2> &GetPoints() const;
+  Area(const std::vector<Vector2> &points, bool blocksMovement, bool blocksVision, bool showFootprints);
+  ~Area();
+  void Render();
   bool BlocksMovement() const;
   bool BlocksVision() const;
   bool ShowFootprints() const;
