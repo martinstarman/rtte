@@ -23,8 +23,6 @@ public:
   void Update(float dt);
   void Render() const override;
   void SetPath(const std::vector<Vector2> &path);
-  float GetYSortIndex() const override;
-  bool IsMoving() const;
   bool Contains(Vector2 point) const;
   bool IsSelected() const;
   void SetSelected(bool selected);

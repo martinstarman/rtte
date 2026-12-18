@@ -28,26 +28,9 @@ public:
   Mission(const std::string &path);
   void Update(float dt);
   void Render();
-  Vector2 GetMapSize() const;
-  const std::vector<Character> &GetCharacters() const;
-  const std::vector<Enemy> &GetEnemies() const;
-  std::optional<size_t> GetSelectedEnemy() const;
-  const std::vector<Sprite> &GetSprites() const;
-  const std::vector<Sector> &GetSectores() const;
 
 private:
   Mission(const std::string &path, const toml::value &data);
-  static Vector2 ParseMapSize(const toml::value &data);
-  static std::vector<Sector> ParseSectores(const toml::value &data);
-  static std::vector<std::vector<Vector2>> GetMovementHoles(const std::vector<Sector> &sectores);
-  static std::vector<Character> ParseCharacters(const toml::value &data, const std::filesystem::path &directory);
-  static std::vector<Enemy> ParseEnemies(const toml::value &data, const std::filesystem::path &directory);
-  static std::vector<Sprite> ParseSprites(const toml::value &data, const std::filesystem::path &directory);
-  static std::optional<Animation> ParseAnimation(const toml::value &table);
-  static Vector3 ParsePosition(const toml::value &table);
-  static Vector2 ParseSize(const toml::value &table);
-  static std::vector<Vector2> ParsePoints(const toml::value &table, const std::string &key);
-  static Rectangle MakeRectangle(Vector2 a, Vector2 b);
   bool IsDragSelecting(Vector2 mouse) const;
   void Click(Vector2 point);
   void RenderViewCone(const Enemy &enemy) const;
@@ -63,7 +46,7 @@ private:
   float m_scrollSpeed;
   std::vector<Sector> m_sectores;
   Navmesh m_navmesh;
-  std::vector<Sprite> m_sprites;
+  std::vector<Sprite> m_staticSprites;
   std::vector<Character> m_characters;
   std::vector<Enemy> m_enemies;
   std::optional<size_t> m_selectedEnemy;

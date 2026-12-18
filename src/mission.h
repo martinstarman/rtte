@@ -1,7 +1,9 @@
 #pragma once
 
+#include <algorithm>
 #include <array>
 #include <filesystem>
+#include <iterator>
 #include <optional>
 #include <raylib.h>
 #include <string>
@@ -9,8 +11,9 @@
 #include <vector>
 
 #include "area.h"
-#include "footprint.h"
-#include "sprite.h"
+#include "character.h"
+#include "navigation.h"
+#include "static_sprite.h"
 
 class Mission
 {
@@ -21,14 +24,23 @@ public:
   void Render();
 
 private:
-  std::string m_path;
-  std::vector<Sprite *> m_sprites;
-  std::vector<Area *> m_areas;
+  static constexpr float k_cameraSpeed = 500.0f;
 
+  std::string m_path;
+  Vector2 m_mapSize;
+  std::vector<StaticSprite *> m_staticSprites;
+  std::vector<Area *> m_areas;
+  Navigation *m_navigation;
+  Camera2D m_camera;
+  std::vector<Character *> m_characters;
+
+  void HandleCameraMovement(float dt);
   Vector3 ParsePosition(const toml::value &table);
   Vector2 ParseSize(const toml::value &table);
   std::optional<Animation> ParseAnimation(const toml::value &table);
-  void ParseSprites(const toml::value &data);
+  void ParseMap(const toml::value &data);
+  void ParseStaticSprites(const toml::value &data);
   std::vector<Vector2> ParsePoints(const toml::value &table);
   void ParseAreas(const toml::value &data);
+  void ParseCharacters(const toml::value &data);
 };

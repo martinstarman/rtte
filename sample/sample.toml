@@ -21,7 +21,7 @@ size = [100, 1000]
 [[areas]]
 blocks_movement = true
 blocks_vision = false
-points = [[0, 0], [100, 0], [100, 1000], [0, 1000]]
+points = [[50, 0], [100, 0], [100, 100], [50, 100]]
 show_footprints = false
 
 # snow (z=1)
@@ -33,5 +33,9 @@ size = [100, 1000]
 [[areas]]
 blocks_movement = true
 blocks_vision = false
-points = [[100, 0], [200, 0], [200, 1000], [100, 1000]]
+points = [[200, 200], [300, 200], [300, 400], [200, 400]]
 show_footprints = true
+
+# characters (z=2)
+[[characters]]
+position = [100, 100, 2]

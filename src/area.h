@@ -1,6 +1,7 @@
 #pragma once
 
 #include <raylib.h>
+#include <raymath.h>
 #include <vector>
 
 #include "global.h"
@@ -14,7 +15,10 @@ public:
   bool BlocksMovement() const;
   bool BlocksVision() const;
   bool ShowFootprints() const;
-  bool Contains(Vector2 point) const;
+  bool Contains(Vector2 p) const;
+  const std::vector<Vector2> &GetPoints() const;
+  bool IsEdge(Vector2 p, Vector2 q) const;
+  bool Collide(Vector2 p, Vector2 q) const;
 
 private:
   std::vector<Vector2> m_points;

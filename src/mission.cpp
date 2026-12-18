@@ -2,45 +2,122 @@
 
 Mission::Mission(const std::string &path)
     : m_path(path),
-      m_sprites({})
+      m_mapSize({0.0, 0.0}),
+      m_staticSprites({}),
+      m_areas({}),
+      m_navigation(nullptr),
+      m_camera({{0.0, 0.0}, {0.0, 0.0}, 0.0f, 1.0f}),
+      m_characters({})
 {
   toml::value tomlData = toml::parse(path);
-  ParseSprites(tomlData);
+
+  ParseMap(tomlData);
+  ParseStaticSprites(tomlData);
   ParseAreas(tomlData);
+  ParseCharacters(tomlData);
 }
 
 Mission::~Mission()
 {
-  for (auto sprite : m_sprites)
+  for (StaticSprite *staticSprite : m_staticSprites)
   {
-    delete sprite;
+    delete staticSprite;
   }
 
-  for (auto area : m_areas)
+  for (Area *area : m_areas)
   {
     delete area;
+  }
+
+  for (Character *character : m_characters)
+  {
+    delete character;
   }
 }
 
 void Mission::Update(float dt)
 {
-  for (auto sprite : m_sprites)
+  HandleCameraMovement(dt);
+
+  for (StaticSprite *staticSprite : m_staticSprites)
   {
-    sprite->Update(dt);
+    staticSprite->Update(dt);
+  }
+
+  for (Character *character : m_characters)
+  {
+    character->Update(dt);
   }
 }
 
 void Mission::Render()
 {
-  for (auto sprite : m_sprites)
+  BeginMode2D(m_camera);
+
+  std::vector<const Drawable *> drawables;
+
+  for (StaticSprite *staticSprite : m_staticSprites)
   {
-    sprite->Render();
+    drawables.push_back(staticSprite);
   }
 
-  for (auto area : m_areas)
+  for (Character *character : m_characters)
+  {
+    drawables.push_back(character);
+  }
+
+  std::stable_sort(drawables.begin(), drawables.end(),
+                   [](const Drawable *a, const Drawable *b)
+                   {
+                     float az = a->GetPosition().z;
+                     float bz = b->GetPosition().z;
+                     return az != bz ? az < bz : a->GetYSortIndex() < b->GetYSortIndex();
+                   });
+
+  for (const Drawable *drawable : drawables)
+  {
+    drawable->Render();
+  }
+
+  for (Area *area : m_areas)
   {
     area->Render();
   }
+
+  m_navigation->Render();
+
+  EndMode2D();
+}
+
+void Mission::HandleCameraMovement(float dt)
+{
+  Vector2 direction = {0.0, 0.0};
+
+  if (IsKeyDown(KEY_LEFT))
+  {
+    direction.x -= 1.0f;
+  }
+
+  if (IsKeyDown(KEY_RIGHT))
+  {
+    direction.x += 1.0f;
+  }
+
+  if (IsKeyDown(KEY_UP))
+  {
+    direction.y -= 1.0f;
+  }
+
+  if (IsKeyDown(KEY_DOWN))
+  {
+    direction.y += 1.0f;
+  }
+
+  float maxX = std::max(0.0f, m_mapSize.x - GetScreenWidth());
+  float maxY = std::max(0.0f, m_mapSize.y - GetScreenHeight());
+
+  m_camera.target.x = std::clamp(m_camera.target.x + direction.x * k_cameraSpeed * dt, 0.0f, maxX);
+  m_camera.target.y = std::clamp(m_camera.target.y + direction.y * k_cameraSpeed * dt, 0.0f, maxY);
 }
 
 Vector3 Mission::ParsePosition(const toml::value &table)
@@ -72,7 +149,13 @@ std::optional<Animation> Mission::ParseAnimation(const toml::value &table)
   return Animation(frameCount, {(float)frameSize.at(0), (float)frameSize.at(1)}, fps);
 }
 
-void Mission::ParseSprites(const toml::value &data)
+void Mission::ParseMap(const toml::value &data)
+{
+  toml::value table = toml::find<toml::value>(data, "map"); // TODO: required table
+  m_mapSize = ParseSize(table);
+}
+
+void Mission::ParseStaticSprites(const toml::value &data)
 {
   std::vector<toml::value> tables = toml::find_or<std::vector<toml::value>>(
       data, "sprites", std::vector<toml::value>{});
@@ -88,13 +171,14 @@ void Mission::ParseSprites(const toml::value &data)
 
     if (animation.has_value())
     {
-      Sprite *sprite = new Sprite(path, position, size, animation.value());
-      m_sprites.emplace_back(sprite);
+      StaticSprite *staticSprite = new StaticSprite(path, position, size, animation.value());
+      m_staticSprites.emplace_back(staticSprite);
     }
     else
     {
-      Sprite *sprite = new Sprite(path, position, size);
-      m_sprites.emplace_back(sprite);
+      Animation staticAnimation = Animation(1, size, 0);
+      StaticSprite *staticSprite = new StaticSprite(path, position, size, staticAnimation);
+      m_staticSprites.emplace_back(staticSprite);
     }
   }
 }
@@ -133,5 +217,25 @@ void Mission::ParseAreas(const toml::value &data)
 
     Area *area = new Area(points, blocksMovement, blocksVision, showFootprints);
     m_areas.emplace_back(area);
+  }
+
+  std::vector<Area *> holes;
+  std::copy_if(m_areas.begin(), m_areas.end(), std::back_inserter(holes), [](Area *area)
+               { return area->BlocksMovement(); });
+
+  m_navigation = new Navigation(m_mapSize, holes);
+}
+
+void Mission::ParseCharacters(const toml::value &data)
+{
+  std::vector<toml::value> tables = toml::find_or<std::vector<toml::value>>(
+      data, "characters", std::vector<toml::value>{});
+
+  for (const toml::value &table : tables)
+  {
+    Vector3 position = ParsePosition(table);
+
+    Character *character = new Character(position);
+    m_characters.emplace_back(character);
   }
 }

@@ -12,10 +12,13 @@ add_executable(rtte
   src/area.cpp
   src/drawable.cpp
   src/footprint.cpp
+  src/character.cpp
   src/main.cpp
   src/mission.cpp
-  src/navmesh.cpp
+  src/movable_sprite.cpp
+  src/navigation.cpp
   src/sprite.cpp
+  src/static_sprite.cpp
 )
 
 target_include_directories(rtte PRIVATE src)
