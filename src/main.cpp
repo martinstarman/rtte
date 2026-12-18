@@ -1,5 +1,6 @@
 #include <raylib.h>
 
+#include "global.h"
 #include "mission.h"
 
 int main(int argc, char *argv[])
@@ -7,19 +8,26 @@ int main(int argc, char *argv[])
   InitWindow(800, 600, "RTTE");
   SetTargetFPS(60);
 
-  Mission mission("sample/sample.toml");
-
-  while (!WindowShouldClose())
   {
-    BeginDrawing();
-    ClearBackground(BLACK);
+    Mission mission("sample/sample.toml");
 
-    float dt = GetFrameTime();
+    while (!WindowShouldClose())
+    {
+      if (IsKeyPressed(KEY_F1))
+      {
+        g_debug = !g_debug;
+      }
 
-    mission.Update(dt);
-    mission.Render();
+      BeginDrawing();
+      ClearBackground(MAGENTA);
 
-    EndDrawing();
+      float dt = GetFrameTime();
+
+      mission.Update(dt);
+      mission.Render();
+
+      EndDrawing();
+    }
   }
 
   CloseWindow();
