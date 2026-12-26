@@ -3,7 +3,7 @@
 Mission::Mission(const std::string &path)
     : m_path(path),
       m_mapSize({0.0, 0.0}),
-      m_staticSprites({}),
+      m_sprites({}),
       m_areas({}),
       m_navigation(nullptr),
       m_camera({{0.0, 0.0}, {0.0, 0.0}, 0.0f, 1.0f}),
@@ -12,16 +12,16 @@ Mission::Mission(const std::string &path)
   toml::value tomlData = toml::parse(path);
 
   ParseMap(tomlData);
-  ParseStaticSprites(tomlData);
+  ParseSprites(tomlData);
   ParseAreas(tomlData);
   ParseCharacters(tomlData);
 }
 
 Mission::~Mission()
 {
-  for (StaticSprite *staticSprite : m_staticSprites)
+  for (Sprite *sprite : m_sprites)
   {
-    delete staticSprite;
+    delete sprite;
   }
 
   for (Area *area : m_areas)
@@ -40,9 +40,9 @@ void Mission::Update(float dt)
   HandleCameraMovement(dt);
   HandleCharacterMovement(dt);
 
-  for (StaticSprite *staticSprite : m_staticSprites)
+  for (Sprite *sprite : m_sprites)
   {
-    staticSprite->Update(dt);
+    sprite->Update(dt);
   }
 
   for (Character *character : m_characters)
@@ -57,14 +57,14 @@ void Mission::Render()
 
   std::vector<const Drawable *> drawables;
 
-  for (StaticSprite *staticSprite : m_staticSprites)
+  for (Sprite *sprite : m_sprites)
   {
-    drawables.push_back(staticSprite);
+    drawables.push_back(sprite);
   }
 
   for (Character *character : m_characters)
   {
-    drawables.push_back(character);
+    drawables.push_back(character->GetSprite());
   }
 
   std::stable_sort(drawables.begin(), drawables.end(),
@@ -127,8 +127,8 @@ void Mission::HandleCharacterMovement(float dt)
   {
     for (Character *character : m_characters)
     {
-      Vector3 pos = character->GetPosition();
-      Vector2 start = {pos.x, pos.y};
+      Vector3 position = character->GetPosition();
+      Vector2 start = {position.x, position.y};
       Vector2 target = GetMousePosition();
       std::vector<Vector2> path = m_navigation->FindPath(start, target);
       character->SetPath(path);
@@ -171,7 +171,7 @@ void Mission::ParseMap(const toml::value &data)
   m_mapSize = ParseSize(table);
 }
 
-void Mission::ParseStaticSprites(const toml::value &data)
+void Mission::ParseSprites(const toml::value &data)
 {
   std::vector<toml::value> tables = toml::find_or<std::vector<toml::value>>(
       data, "sprites", std::vector<toml::value>{});
@@ -183,18 +183,19 @@ void Mission::ParseStaticSprites(const toml::value &data)
     std::string path = (dir / toml::find<std::string>(table, "path")).string();
     Vector3 position = ParsePosition(table);
     Vector2 size = ParseSize(table);
+    bool directional = toml::find_or<bool>(table, "directional", false);
     std::optional<Animation> animation = ParseAnimation(table);
 
     if (animation.has_value())
     {
-      StaticSprite *staticSprite = new StaticSprite(path, position, size, animation.value());
-      m_staticSprites.emplace_back(staticSprite);
+      Sprite *sprite = new Sprite(path, position, size, directional, animation.value());
+      m_sprites.emplace_back(sprite);
     }
     else
     {
       Animation staticAnimation = Animation(1, size, 0);
-      StaticSprite *staticSprite = new StaticSprite(path, position, size, staticAnimation);
-      m_staticSprites.emplace_back(staticSprite);
+      Sprite *sprite = new Sprite(path, position, size, directional, staticAnimation);
+      m_sprites.emplace_back(sprite);
     }
   }
 }

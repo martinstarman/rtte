@@ -15,11 +15,8 @@ add_executable(rtte
   src/character.cpp
   src/main.cpp
   src/mission.cpp
-  src/movable.cpp
-  src/movable_sprite.cpp
   src/navigation.cpp
   src/sprite.cpp
-  src/static_sprite.cpp
 )
 
 target_include_directories(rtte PRIVATE src)

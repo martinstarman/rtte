@@ -20,3 +20,8 @@ Vector2 Drawable::GetSize() const
 {
   return m_size;
 }
+
+void Drawable::SetPosition(Vector3 position)
+{
+  m_position = position;
+}

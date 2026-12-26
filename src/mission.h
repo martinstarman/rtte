@@ -13,7 +13,7 @@
 #include "area.h"
 #include "character.h"
 #include "navigation.h"
-#include "static_sprite.h"
+#include "sprite.h"
 
 class Mission
 {
@@ -28,7 +28,7 @@ private:
 
   std::string m_path;
   Vector2 m_mapSize;
-  std::vector<StaticSprite *> m_staticSprites;
+  std::vector<Sprite *> m_sprites;
   std::vector<Area *> m_areas;
   Navigation *m_navigation;
   Camera2D m_camera;
@@ -41,7 +41,7 @@ private:
   Vector2 ParseSize(const toml::value &table);
   std::optional<Animation> ParseAnimation(const toml::value &table);
   void ParseMap(const toml::value &data);
-  void ParseStaticSprites(const toml::value &data);
+  void ParseSprites(const toml::value &data);
   std::vector<Vector2> ParsePoints(const toml::value &table);
   void ParseAreas(const toml::value &data);
   void ParseCharacters(const toml::value &data);

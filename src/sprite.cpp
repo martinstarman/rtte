@@ -1,12 +1,18 @@
 #include "sprite.h"
 
-Sprite::Sprite(const std::string &path, Vector3 position, Vector2 size, Animation animation)
+Sprite::Sprite(const std::string &path, Vector3 position, Vector2 size, bool directional, Animation animation)
     : Drawable(position, size),
       m_path(path),
       m_texture({}),
-      m_animation(animation)
+      m_directional(directional),
+      m_animation(animation),
+      m_facing(2) // TODO: default facing
 {
-  if (animation.GetFrameCount() == 1)
+  if (directional)
+  {
+    m_texture = LoadTexture(path.c_str());
+  }
+  else if (animation.GetFrameCount() == 1)
   {
     m_texture = LoadTexture(path.c_str());
     SetTextureWrap(m_texture, TEXTURE_WRAP_REPEAT);
@@ -53,4 +59,32 @@ Sprite::~Sprite()
 void Sprite::Update(float dt)
 {
   m_animation.Update(dt);
+}
+
+void Sprite::Render() const
+{
+  Vector2 position = {m_position.x, m_position.y};
+  Vector2 frameSize = m_animation.GetFrameSize();
+  size_t currentFrame = m_animation.GetCurrentFrame();
+
+  Rectangle rect = m_directional
+                       ? Rectangle{
+                             currentFrame * frameSize.x,
+                             m_facing * frameSize.y,
+                             frameSize.x, frameSize.y}
+                       : Rectangle{
+                             currentFrame * m_size.x,
+                             0.0f,
+                             m_size.x,
+                             m_size.y,
+                         };
+
+  DrawTextureRec(m_texture, rect, position, WHITE);
+}
+
+void Sprite::SetAngle(float degrees)
+{
+  assert(m_directional);
+  int sector = (int)std::lround(degrees / (360.0f / k_directions));
+  m_facing = ((sector % k_directions) + k_directions) % k_directions;
 }

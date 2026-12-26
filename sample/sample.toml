@@ -6,6 +6,7 @@ size = [1200, 1000]
 path = "water.png"
 position = [0, 0, 0]
 size = [1200, 1000]
+directional = false
 
 [sprites.animation]
 fps = 4

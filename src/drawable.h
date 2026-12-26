@@ -11,6 +11,7 @@ public:
   virtual float GetYSortIndex() const;
   Vector3 GetPosition() const;
   Vector2 GetSize() const;
+  void SetPosition(Vector3 position);
 
 protected:
   Vector3 m_position;
