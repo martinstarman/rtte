@@ -35,6 +35,8 @@ private:
   std::vector<Character *> m_characters;
 
   void HandleCameraMovement(float dt);
+  void HandleCharacterMovement(float dt);
+
   Vector3 ParsePosition(const toml::value &table);
   Vector2 ParseSize(const toml::value &table);
   std::optional<Animation> ParseAnimation(const toml::value &table);

@@ -3,6 +3,7 @@
 #include <raylib.h>
 
 #include "drawable.h"
+#include "movable.h"
 #include "movable_sprite.h"
 
 enum CharacterState
@@ -13,7 +14,7 @@ enum CharacterState
   CRAWL,
 };
 
-class Character : public Drawable
+class Character : public Drawable, public Movable
 {
 public:
   Character(Vector3 position);

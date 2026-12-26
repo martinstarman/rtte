@@ -2,6 +2,7 @@
 
 Character::Character(Vector3 position)
     : Drawable(position, k_size),
+      Movable(),
       m_movableSprite(new MovableSprite("sample/soldier.png", position, k_size, {k_frames, k_size, k_fps}))
 {
 }
@@ -14,6 +15,7 @@ Character::~Character()
 void Character::Update(float dt)
 {
     m_movableSprite->Update(dt);
+    Move(dt);
 }
 
 void Character::Render() const

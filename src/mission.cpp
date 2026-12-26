@@ -38,6 +38,7 @@ Mission::~Mission()
 void Mission::Update(float dt)
 {
   HandleCameraMovement(dt);
+  HandleCharacterMovement(dt);
 
   for (StaticSprite *staticSprite : m_staticSprites)
   {
@@ -118,6 +119,21 @@ void Mission::HandleCameraMovement(float dt)
 
   m_camera.target.x = std::clamp(m_camera.target.x + direction.x * k_cameraSpeed * dt, 0.0f, maxX);
   m_camera.target.y = std::clamp(m_camera.target.y + direction.y * k_cameraSpeed * dt, 0.0f, maxY);
+}
+
+void Mission::HandleCharacterMovement(float dt)
+{
+  if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+  {
+    for (Character *character : m_characters)
+    {
+      Vector3 pos = character->GetPosition();
+      Vector2 start = {pos.x, pos.y};
+      Vector2 target = GetMousePosition();
+      std::vector<Vector2> path = m_navigation->FindPath(start, target);
+      character->SetPath(path);
+    }
+  }
 }
 
 Vector3 Mission::ParsePosition(const toml::value &table)

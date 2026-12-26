@@ -15,6 +15,7 @@ add_executable(rtte
   src/character.cpp
   src/main.cpp
   src/mission.cpp
+  src/movable.cpp
   src/movable_sprite.cpp
   src/navigation.cpp
   src/sprite.cpp

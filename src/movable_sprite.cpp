@@ -19,6 +19,6 @@ void MovableSprite::Render() const
 
 void MovableSprite::SetAngle(float degrees)
 {
-    int sector = (int)std::lround(degrees / (360.0f / kDirections));
-    m_facing = ((sector % kDirections) + kDirections) % kDirections;
+    int sector = (int)std::lround(degrees / (360.0f / k_directions));
+    m_facing = ((sector % k_directions) + k_directions) % k_directions;
 }
