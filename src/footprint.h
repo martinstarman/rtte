@@ -1,26 +1,22 @@
 #pragma once
 
 #include <algorithm>
-#include <limits>
 #include <raylib.h>
 
-#include "renderable.h"
+#include "drawable.h"
 
-class Footprint : public Renderable
+class Footprint : public Drawable
 {
 public:
-  static constexpr float kLifetime = 10.0f;
-
   Footprint(Vector3 position, float rotation);
   void Update(float dt);
   void Render() const override;
-  float GetYSortIndex() const override;
   float GetOpacity() const;
   bool IsExpired() const;
 
 private:
+  static constexpr float kLifetime = 10.0f;
   static constexpr Vector2 kSize = {3.0f, 6.0f};
-
   float m_rotation;
   float m_age;
 };

@@ -1,7 +1,7 @@
 #include "footprint.h"
 
 Footprint::Footprint(Vector3 position, float rotation)
-    : Renderable(position),
+    : Drawable(position, kSize),
       m_rotation(rotation),
       m_age(0.0f)
 {
@@ -18,11 +18,6 @@ void Footprint::Render() const
   Vector2 origin = {kSize.x / 2.0f, kSize.y / 2.0f};
 
   DrawRectanglePro(rect, origin, m_rotation, Fade(BLACK, GetOpacity()));
-}
-
-float Footprint::GetYSortIndex() const
-{
-  return -std::numeric_limits<float>::infinity();
 }
 
 float Footprint::GetOpacity() const

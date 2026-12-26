@@ -1,49 +1,39 @@
 #pragma once
 
-#include <raylib.h>
 #include <cmath>
+#include <raylib.h>
 #include <raymath.h>
-#include <string>
-#include <utility>
 #include <vector>
 
-#include "directional_sprite.h"
-#include "footprint.h"
-#include "globals.h"
-#include "renderable.h"
+#include "sprite.h"
 
-class Character : public Renderable
+enum CharacterState
+{
+  IDLE,
+  WALK,
+  RUN,
+  CRAWL,
+};
+
+class Character
 {
 public:
-  static constexpr float kSpeed = 150.0f;
-  static constexpr float kStepLength = 12.0f;
-
   Character(Vector3 position);
-  Character(Vector3 position, const std::string &spritePath);
+  ~Character();
   void Update(float dt);
-  void Render() const override;
+  void Render() const;
   void SetPath(const std::vector<Vector2> &path);
-  float GetYSortIndex() const override;
-  bool IsMoving() const;
-  bool Contains(Vector2 point) const;
-  bool IsSelected() const;
-  void SetSelected(bool selected);
-  std::vector<Footprint> GetFootprints();
-  size_t GetFacing() const;
+  Sprite *GetSprite() const;
+  Vector3 GetPosition() const;
 
 private:
-  Vector2 GetPosition2D() const;
-  void Walk(Vector2 from, Vector2 to);
-
-  static constexpr float kRadius = 8.0f;
-  static constexpr float kFootOffset = 3.0f;
-  static constexpr float kAnimationFps = 2.0f * kSpeed / kStepLength;
+  static constexpr Vector2 k_size = {24.0, 32.0};
+  static constexpr int k_frames = 5;
+  static constexpr int k_fps = 10;
+  static constexpr float k_movementSpeed = 150.0;
 
   std::vector<Vector2> m_path;
-  size_t m_pathIndex;
-  bool m_selected;
-  float m_stepDistance;
-  bool m_leftFoot;
-  std::vector<Footprint> m_footprints;
-  DirectionalSprite m_sprite;
+  Sprite *m_sprite;
+
+  void Move(float dt);
 };
