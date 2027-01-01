@@ -32,7 +32,7 @@ position = [100, 0, 1]
 size = [100, 1000]
 
 [[areas]]
-blocks_movement = true
+blocks_movement = false
 blocks_vision = false
 points = [[200, 200], [300, 200], [300, 400], [200, 400]]
 show_footprints = true

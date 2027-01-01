@@ -17,6 +17,7 @@ public:
   void Update(float dt);
   void Render() const;
   void SetAngle(float degrees);
+  float GetAngle() const;
 
 protected:
   static constexpr int k_directions = 8;
@@ -26,4 +27,5 @@ protected:
   bool m_directional;
   Animation m_animation;
   int m_facing;
+  float m_angle;
 };

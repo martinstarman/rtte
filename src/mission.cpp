@@ -39,6 +39,7 @@ void Mission::Update(float dt)
 {
   HandleCameraMovement(dt);
   HandleCharacterMovement(dt);
+  HandleFootprints();
 
   for (Sprite *sprite : m_sprites)
   {
@@ -65,13 +66,18 @@ void Mission::Render()
   for (Character *character : m_characters)
   {
     drawables.push_back(character->GetSprite());
+
+    for (const Footprint &footprint : character->GetFootprints())
+    {
+      drawables.push_back(&footprint);
+    }
   }
 
   std::stable_sort(drawables.begin(), drawables.end(),
                    [](const Drawable *a, const Drawable *b)
                    {
-                     float az = a->GetPosition().z;
-                     float bz = b->GetPosition().z;
+                     float az = a->GetPosition3D().z;
+                     float bz = b->GetPosition3D().z;
                      return az != bz ? az < bz : a->GetYSortIndex() < b->GetYSortIndex();
                    });
 
@@ -127,11 +133,27 @@ void Mission::HandleCharacterMovement(float dt)
   {
     for (Character *character : m_characters)
     {
-      Vector3 position = character->GetPosition();
+      Vector3 position = character->GetPosition3D();
       Vector2 start = {position.x, position.y};
       Vector2 target = GetMousePosition();
       std::vector<Vector2> path = m_navigation->FindPath(start, target);
       character->SetPath(path);
+    }
+  }
+}
+
+void Mission::HandleFootprints()
+{
+  for (Character *character : m_characters)
+  {
+    Vector2 position = character->GetPosition2D();
+
+    for (Area *area : m_areas)
+    {
+      if (area->ShowFootprints() && area->Contains(position))
+      {
+        character->HandleFootprints();
+      }
     }
   }
 }
@@ -189,13 +211,13 @@ void Mission::ParseSprites(const toml::value &data)
     if (animation.has_value())
     {
       Sprite *sprite = new Sprite(path, position, size, directional, animation.value());
-      m_sprites.emplace_back(sprite);
+      m_sprites.push_back(sprite);
     }
     else
     {
       Animation staticAnimation = Animation(1, size, 0);
       Sprite *sprite = new Sprite(path, position, size, directional, staticAnimation);
-      m_sprites.emplace_back(sprite);
+      m_sprites.push_back(sprite);
     }
   }
 }
@@ -233,7 +255,7 @@ void Mission::ParseAreas(const toml::value &data)
     bool showFootprints = toml::find_or<bool>(table, "show_footprints", false);
 
     Area *area = new Area(points, blocksMovement, blocksVision, showFootprints);
-    m_areas.emplace_back(area);
+    m_areas.push_back(area);
   }
 
   std::vector<Area *> holes;
@@ -253,6 +275,6 @@ void Mission::ParseCharacters(const toml::value &data)
     Vector3 position = ParsePosition(table);
 
     Character *character = new Character(position);
-    m_characters.emplace_back(character);
+    m_characters.push_back(character);
   }
 }

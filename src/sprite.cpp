@@ -6,7 +6,8 @@ Sprite::Sprite(const std::string &path, Vector3 position, Vector2 size, bool dir
       m_texture({}),
       m_directional(directional),
       m_animation(animation),
-      m_facing(2) // TODO: default facing
+      m_facing(0), // TODO: default facing
+      m_angle(0.0) // TODO: based on facing
 {
   if (directional)
   {
@@ -85,6 +86,12 @@ void Sprite::Render() const
 void Sprite::SetAngle(float degrees)
 {
   assert(m_directional);
+  m_angle = degrees;
   int sector = (int)std::lround(degrees / (360.0f / k_directions));
   m_facing = ((sector % k_directions) + k_directions) % k_directions;
+}
+
+float Sprite::GetAngle() const
+{
+  return m_angle;
 }

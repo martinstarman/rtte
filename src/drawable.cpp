@@ -11,9 +11,14 @@ float Drawable::GetYSortIndex() const
   return m_position.y + m_size.y;
 }
 
-Vector3 Drawable::GetPosition() const
+Vector3 Drawable::GetPosition3D() const
 {
   return m_position;
+}
+
+Vector2 Drawable::GetPosition2D() const
+{
+  return {m_position.x, m_position.y};
 }
 
 Vector2 Drawable::GetSize() const

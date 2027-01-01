@@ -15,8 +15,9 @@ public:
   bool IsExpired() const;
 
 private:
-  static constexpr float kLifetime = 10.0f;
-  static constexpr Vector2 kSize = {3.0f, 6.0f};
+  static constexpr float k_lifetime = 10.0f;
+  static constexpr Vector2 k_size = {3.0f, 6.0f};
+
   float m_rotation;
   float m_age;
 };

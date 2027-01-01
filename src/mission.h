@@ -36,6 +36,7 @@ private:
 
   void HandleCameraMovement(float dt);
   void HandleCharacterMovement(float dt);
+  void HandleFootprints();
 
   Vector3 ParsePosition(const toml::value &table);
   Vector2 ParseSize(const toml::value &table);

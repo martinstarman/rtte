@@ -23,6 +23,7 @@ private:
   std::vector<Area *> m_holes;
   std::vector<Vector2> m_nodes;
   std::vector<std::vector<std::tuple<int, float>>> m_adjacencyList;
+
   void BuildVisibilityGraph();
   bool HasLineOfSight(Vector2 p, Vector2 q) const;
 };

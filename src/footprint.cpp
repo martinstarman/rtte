@@ -1,7 +1,7 @@
 #include "footprint.h"
 
 Footprint::Footprint(Vector3 position, float rotation)
-    : Drawable(position, kSize),
+    : Drawable(position, k_size),
       m_rotation(rotation),
       m_age(0.0f)
 {
@@ -14,18 +14,18 @@ void Footprint::Update(float dt)
 
 void Footprint::Render() const
 {
-  Rectangle rect = {m_position.x, m_position.y, kSize.x, kSize.y};
-  Vector2 origin = {kSize.x / 2.0f, kSize.y / 2.0f};
+  Rectangle rect = {m_position.x, m_position.y, k_size.x, k_size.y};
+  Vector2 origin = {k_size.x / 2.0f, k_size.y / 2.0f};
 
   DrawRectanglePro(rect, origin, m_rotation, Fade(BLACK, GetOpacity()));
 }
 
 float Footprint::GetOpacity() const
 {
-  return std::clamp(1.0f - m_age / kLifetime, 0.0f, 1.0f);
+  return std::clamp(1.0f - m_age / k_lifetime, 0.0f, 1.0f);
 }
 
 bool Footprint::IsExpired() const
 {
-  return m_age >= kLifetime;
+  return m_age >= k_lifetime;
 }
